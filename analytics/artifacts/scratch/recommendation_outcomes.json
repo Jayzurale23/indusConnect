@@ -1,0 +1,20 @@
+{
+  "feedback": {
+    "REC-TEST-999": {
+      "recommendation_id": "REC-TEST-999",
+      "decision": "BUY_NOW",
+      "owner_action": "ACCEPTED",
+      "final_quantity": 1500.0,
+      "timestamp": "2026-08-29T19:01:57.233792+00:00",
+      "reason_if_rejected": null
+    }
+  },
+  "outcomes": {
+    "REC-TEST-999": {
+      "recommendation_id": "REC-TEST-999",
+      "actual_purchase_quantity": 1450.0,
+      "stockout_occurred": false,
+      "recorded_at": "2026-08-29T19:01:57.234792+00:00"
+    }
+  }
+}
