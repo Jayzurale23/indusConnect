@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Layers, ArrowDownLeft, ArrowUpRight, History, PackageCheck, AlertTriangle, TrendingUp, Sparkles } from 'lucide-react';
+import { Layers, ArrowDownLeft, ArrowUpRight, History, PackageCheck, AlertTriangle, AlertCircle, CheckCircle2, TrendingUp, Sparkles, ShieldAlert } from 'lucide-react';
 import { apiRequest } from '../api';
 import { InventoryItem, InventoryTransaction } from '../types';
 import { ForecastingPanel } from './ForecastingPanel';
@@ -34,6 +34,9 @@ export const InventoryView: React.FC = () => {
   const products = items.filter(i => i.type === 'product');
   const materials = items.filter(i => i.type === 'raw_material');
 
+  const outOfStockItems = items.filter(i => i.current_quantity <= 0);
+  const lowStockItems = items.filter(i => i.current_quantity > 0 && i.current_quantity <= (i.type === 'product' ? 20 : 50));
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -42,13 +45,13 @@ export const InventoryView: React.FC = () => {
             Inventory & Demand Intelligence
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Predictive stock runout forecasting, upstream raw milk replenishment planning, and real-time ledger
+            Non-negative live stock guard, out-of-stock prevention, and real-time inventory ledger
           </p>
         </div>
         <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs font-semibold">
           <button
             onClick={() => setTab('forecasting')}
-            className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
               tab === 'forecasting' ? 'bg-white text-emerald-800 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -57,7 +60,7 @@ export const InventoryView: React.FC = () => {
           </button>
           <button
             onClick={() => setTab('current')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
               tab === 'current' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -65,7 +68,7 @@ export const InventoryView: React.FC = () => {
           </button>
           <button
             onClick={() => setTab('ledger')}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 rounded-md transition-all cursor-pointer ${
               tab === 'ledger' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -74,10 +77,105 @@ export const InventoryView: React.FC = () => {
         </div>
       </div>
 
+      {/* Stock Health Alert Banner */}
+      {(outOfStockItems.length > 0 || lowStockItems.length > 0) && (
+        <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 text-amber-600 mt-0.5 shrink-0" />
+            <div>
+              <div className="font-bold text-amber-900 flex items-center gap-2">
+                Inventory Stock Protection Active
+                <span className="text-[11px] font-normal text-amber-700">
+                  (Stock is strictly non-negative & bills exceeding stock are blocked)
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2 mt-1.5">
+                {outOfStockItems.map(item => (
+                  <span key={item.id} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                    <AlertCircle className="h-3 w-3 mr-1 text-rose-600" />
+                    {item.name}: Out of Stock (0 {item.unit})
+                  </span>
+                ))}
+                {lowStockItems.map(item => (
+                  <span key={item.id} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                    <AlertTriangle className="h-3 w-3 mr-1 text-amber-600" />
+                    {item.name}: About to out of stock ({item.current_quantity} {item.unit} left)
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {tab === 'forecasting' ? (
         <ForecastingPanel />
       ) : tab === 'current' ? (
         <div className="space-y-6">
+          {/* Finished Products */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                Finished Dairy Products Stock
+              </h2>
+              <span className="text-xs text-slate-400">Bills are blocked if order quantity exceeds available stock</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {products.map(p => {
+                const isZero = p.current_quantity <= 0;
+                const isLow = p.current_quantity > 0 && p.current_quantity <= 20;
+
+                return (
+                  <div
+                    key={p.id}
+                    className={`bg-white p-5 rounded-xl border transition-all shadow-xs ${
+                      isZero
+                        ? 'border-rose-200 bg-rose-50/20'
+                        : isLow
+                        ? 'border-amber-200 bg-amber-50/20'
+                        : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800">{p.name}</span>
+                      <span className="p-1.5 bg-emerald-50 text-emerald-700 rounded-md text-xs font-bold">
+                        ₹{p.selling_price}/{p.unit}
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <p className={`text-2xl font-black ${
+                        isZero ? 'text-rose-600' : isLow ? 'text-amber-700' : 'text-slate-900'
+                      }`}>
+                        {Math.max(0, p.current_quantity).toLocaleString('en-IN')}{' '}
+                        <span className="text-xs font-normal text-slate-500">{p.unit}</span>
+                      </p>
+
+                      {/* Status indicator tag */}
+                      <div className="mt-2 flex items-center">
+                        {isZero ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            <AlertCircle className="h-3 w-3 mr-1" />
+                            Out of Stock
+                          </span>
+                        ) : isLow ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <AlertTriangle className="h-3 w-3 mr-1" />
+                            About to out of stock
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            <CheckCircle2 className="h-3 w-3 mr-1 text-emerald-600" />
+                            In Stock ({p.current_quantity} {p.unit})
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Raw Materials */}
           <div>
@@ -85,53 +183,58 @@ export const InventoryView: React.FC = () => {
               Raw Materials & Inflow Stock
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {materials.map(m => (
-                <div key={m.id} className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-600">{m.name}</span>
-                    <span className="p-1.5 bg-sky-50 text-sky-600 rounded-md text-xs font-bold">
-                      RAW
-                    </span>
-                  </div>
-                  <div className="mt-3">
-                    <p className="text-2xl font-bold text-slate-900">
-                      {m.current_quantity.toLocaleString('en-IN')} <span className="text-xs text-slate-500 font-normal">{m.unit}</span>
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-1 flex items-center">
-                      <PackageCheck className="h-3.5 w-3.5 mr-1 text-sky-500" />
-                      Dynamic balance
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+              {materials.map(m => {
+                const isZero = m.current_quantity <= 0;
+                const isLow = m.current_quantity > 0 && m.current_quantity <= 50;
 
-          {/* Finished Products */}
-          <div>
-            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-              Finished Dairy Products Stock
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {products.map(p => (
-                <div key={p.id} className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-600">{p.name}</span>
-                    <span className="p-1.5 bg-emerald-50 text-emerald-600 rounded-md text-xs font-bold">
-                      ₹{p.selling_price}/{p.unit}
-                    </span>
+                return (
+                  <div
+                    key={m.id}
+                    className={`bg-white p-5 rounded-xl border transition-all shadow-xs ${
+                      isZero
+                        ? 'border-rose-200 bg-rose-50/20'
+                        : isLow
+                        ? 'border-amber-200 bg-amber-50/20'
+                        : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800">{m.name}</span>
+                      <span className="p-1.5 bg-sky-50 text-sky-700 rounded-md text-xs font-bold">
+                        RAW
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <p className={`text-2xl font-black ${
+                        isZero ? 'text-rose-600' : isLow ? 'text-amber-700' : 'text-slate-900'
+                      }`}>
+                        {Math.max(0, m.current_quantity).toLocaleString('en-IN')}{' '}
+                        <span className="text-xs font-normal text-slate-500">{m.unit}</span>
+                      </p>
+
+                      <div className="mt-2 flex items-center">
+                        {isZero ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            <AlertCircle className="h-3 w-3 mr-1" />
+                            Out of Stock
+                          </span>
+                        ) : isLow ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                            <AlertTriangle className="h-3 w-3 mr-1" />
+                            About to out of stock
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
+                            <CheckCircle2 className="h-3 w-3 mr-1 text-sky-600" />
+                            In Stock
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-3">
-                    <p className="text-2xl font-bold text-slate-900">
-                      {p.current_quantity.toLocaleString('en-IN')} <span className="text-xs text-slate-500 font-normal">{p.unit}</span>
-                    </p>
-                    <p className="text-[11px] text-slate-400 mt-1 flex items-center">
-                      <PackageCheck className="h-3.5 w-3.5 mr-1 text-emerald-500" />
-                      Available for invoicing
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

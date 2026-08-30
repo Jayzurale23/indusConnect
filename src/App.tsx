@@ -9,6 +9,7 @@ import { ExpensesView } from './components/ExpensesView';
 import { ReportsView } from './components/ReportsView';
 import { ImportsView } from './components/ImportsView';
 import { ConsentView } from './components/ConsentView';
+import { TrustResilienceView } from './components/TrustResilienceView';
 import { LoginView } from './components/LoginView';
 import { apiRequest, getAuthToken, setAuthToken, clearAuthToken } from './api';
 import { Business, User } from './types';
@@ -127,6 +128,7 @@ export function App() {
         {activeTab === 'inventory' && <InventoryView />}
         {activeTab === 'expenses' && <ExpensesView />}
         {activeTab === 'reports' && <ReportsView business={business} />}
+        {activeTab === 'resilience' && <TrustResilienceView />}
         {activeTab === 'imports' && <ImportsView setActiveTab={setActiveTab} />}
         {activeTab === 'consent' && <ConsentView business={business} />}
       </main>

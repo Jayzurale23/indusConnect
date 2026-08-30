@@ -1,0 +1,199 @@
+{
+  "businesses": [
+    {
+      "id": "b-kopargaon-001",
+      "business_name": "Kopargaon Fresh Dairy",
+      "legal_name": "Kopargaon Fresh Dairy Pvt Ltd",
+      "location": "Kopargaon, Maharashtra",
+      "district": "Ahmednagar",
+      "state": "Maharashtra",
+      "pincode": "423601",
+      "industry": "Dairy Processing",
+      "enterprise_size": "Micro",
+      "udyam_number": "UDYAM-MH-01-1234567",
+      "contact_information": "info@kopargaonfresh.com",
+      "status": "active"
+    }
+  ],
+  "users": [
+    {
+      "id": "u-sunil-001",
+      "business_id": "b-kopargaon-001",
+      "name": "Sunil Patil",
+      "phone_email": "sunil@gmail.com",
+      "hashed_password": "$2a$10$iEKy0H1Omt3oPkvoNyVf0OwK3qHTVM6lL5Y2.s1dpMcDpItdhuuFK",
+      "role": "owner",
+      "language": "English"
+    },
+    {
+      "id": "u-owner-alt",
+      "business_id": "b-kopargaon-001",
+      "name": "Sunil Patil",
+      "phone_email": "owner@dairypulse.in",
+      "hashed_password": "$2a$10$MQwAtfEuPsLhr1mzOWazh.rrbD4Ry86dHP1XRuPW66JhK/cJNjEqS",
+      "role": "owner",
+      "language": "English"
+    },
+    {
+      "id": "u-admin-002",
+      "business_id": "b-kopargaon-001",
+      "name": "Sunil Patil",
+      "phone_email": "admin@kopargaon.com",
+      "hashed_password": "$2a$10$vCF.tD0E3jMluUnyTVQNz.S2nrNY6afVlH9OA4NqMM.KcWJFdNCqi",
+      "role": "owner",
+      "language": "Marathi"
+    },
+    {
+      "id": "u-phone-003",
+      "business_id": "b-kopargaon-001",
+      "name": "Dairy Manager",
+      "phone_email": "9876543210",
+      "hashed_password": "$2a$10$ZTXPS3W8OtF35A3pSMyEIOCACgMOcgyAPGI/K8gXNM5TbPewF4DvS",
+      "role": "owner",
+      "language": "Hindi"
+    }
+  ],
+  "products": [
+    {
+      "id": "p-milk",
+      "business_id": "b-kopargaon-001",
+      "name": "Milk",
+      "unit": "L",
+      "selling_price": 60
+    },
+    {
+      "id": "p-curd",
+      "business_id": "b-kopargaon-001",
+      "name": "Curd",
+      "unit": "kg",
+      "selling_price": 80
+    },
+    {
+      "id": "p-paneer",
+      "business_id": "b-kopargaon-001",
+      "name": "Paneer",
+      "unit": "kg",
+      "selling_price": 320
+    },
+    {
+      "id": "p-buttermilk",
+      "business_id": "b-kopargaon-001",
+      "name": "Buttermilk",
+      "unit": "L",
+      "selling_price": 40
+    }
+  ],
+  "rawMaterials": [
+    {
+      "id": "m-raw-milk",
+      "business_id": "b-kopargaon-001",
+      "name": "Raw Milk",
+      "unit": "L"
+    },
+    {
+      "id": "m-cream",
+      "business_id": "b-kopargaon-001",
+      "name": "Cream",
+      "unit": "L"
+    },
+    {
+      "id": "m-packaging",
+      "business_id": "b-kopargaon-001",
+      "name": "Packaging",
+      "unit": "pcs"
+    },
+    {
+      "id": "m-culture",
+      "business_id": "b-kopargaon-001",
+      "name": "Culture",
+      "unit": "g"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "rec-paneer",
+      "business_id": "b-kopargaon-001",
+      "product_id": "p-paneer",
+      "material_id": "m-raw-milk",
+      "quantity_required": 8,
+      "unit": "L",
+      "active": true
+    },
+    {
+      "id": "rec-curd",
+      "business_id": "b-kopargaon-001",
+      "product_id": "p-curd",
+      "material_id": "m-raw-milk",
+      "quantity_required": 1.05,
+      "unit": "L",
+      "active": true
+    }
+  ],
+  "customers": [
+    {
+      "id": "c-sharma-hotel",
+      "business_id": "b-kopargaon-001",
+      "name": "Sharma Hotel",
+      "phone_email": "sharma@hotels.com"
+    },
+    {
+      "id": "c-retailer-a",
+      "business_id": "b-kopargaon-001",
+      "name": "Local Retailer A",
+      "phone_email": "retailerA@dairy.com"
+    },
+    {
+      "id": "c-sunil-direct",
+      "business_id": "b-kopargaon-001",
+      "name": "Direct Customer Sunil",
+      "phone_email": "sunil@patil.com"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "s-coop-union",
+      "business_id": "b-kopargaon-001",
+      "name": "Village Milk Coop Union",
+      "contact": "9876543210"
+    },
+    {
+      "id": "s-apex-pack",
+      "business_id": "b-kopargaon-001",
+      "name": "Apex Packaging Ltd",
+      "contact": "info@apexpack.com"
+    }
+  ],
+  "invoices": [],
+  "invoiceItems": [],
+  "purchases": [],
+  "purchaseItems": [],
+  "productionRecords": [],
+  "inventoryTransactions": [],
+  "expenses": [],
+  "businessEvents": [],
+  "auditLogs": [],
+  "documents": [
+    {
+      "id": "doc-1",
+      "business_id": "b-kopargaon-001",
+      "document_type": "udyam_registration",
+      "file_name": "udyam_cert_2024.pdf",
+      "verification_status": "verified"
+    },
+    {
+      "id": "doc-2",
+      "business_id": "b-kopargaon-001",
+      "document_type": "gst_registration",
+      "file_name": "gst_cert.pdf",
+      "verification_status": "verified"
+    },
+    {
+      "id": "doc-3",
+      "business_id": "b-kopargaon-001",
+      "document_type": "bank_statement",
+      "file_name": "bank_stmt_last6m.pdf",
+      "verification_status": "verified"
+    }
+  ],
+  "shareConsents": []
+}

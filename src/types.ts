@@ -28,6 +28,11 @@ export interface Product {
   name: string;
   unit: string;
   selling_price: number;
+  current_stock?: number;
+  stock_status?: 'in_stock' | 'about_to_out_of_stock' | 'out_of_stock';
+  is_out_of_stock?: boolean;
+  is_about_to_out_of_stock?: boolean;
+  low_stock_threshold?: number;
 }
 
 export interface RawMaterial {
@@ -35,6 +40,11 @@ export interface RawMaterial {
   business_id: string;
   name: string;
   unit: string;
+  current_stock?: number;
+  stock_status?: 'in_stock' | 'about_to_out_of_stock' | 'out_of_stock';
+  is_out_of_stock?: boolean;
+  is_about_to_out_of_stock?: boolean;
+  low_stock_threshold?: number;
 }
 
 export interface Customer {
@@ -133,6 +143,10 @@ export interface InventoryItem {
   current_quantity: number;
   unit: string;
   selling_price?: number;
+  stock_status?: 'in_stock' | 'about_to_out_of_stock' | 'out_of_stock';
+  is_out_of_stock?: boolean;
+  is_about_to_out_of_stock?: boolean;
+  low_stock_threshold?: number;
 }
 
 export interface InventoryTransaction {
@@ -173,6 +187,11 @@ export interface SchemeRecommendation {
   key_prerequisites: string[];
   suggested_partner: string;
   suggested_purpose: string;
+  authority?: string;
+  official_url?: string;
+  last_verified?: string;
+  verification_status?: VerificationStatus;
+  trust_level?: TrustSourceLevel;
 }
 
 export interface SchemeAnalysisResult {
@@ -247,5 +266,146 @@ export interface DemandForecastResult {
     multiplier: number;
   }[];
   generated_by: 'gemini_ai' | 'statistical_model';
+}
+
+// --- HACKATHON CHALLENGE 1: DATA RESILIENCE & THE BLACKOUT ---
+export type RecoveryState = 'VERIFIED' | 'RECONSTRUCTED' | 'UNVERIFIED' | 'UNRECOVERABLE';
+
+export interface ResilientRecordItem {
+  id: string;
+  record_type: 'invoice' | 'purchase' | 'production' | 'inventory_tx' | 'expense' | 'customer' | 'supplier' | 'product';
+  record_reference: string;
+  description: string;
+  timestamp: string;
+  recovery_state: RecoveryState;
+  provenance_source: string;
+  hash_valid: boolean;
+}
+
+export interface SnapshotMetadata {
+  snapshot_id: string;
+  name?: string;
+  trigger_event?: string;
+  generated_timestamp: string;
+  data_period: string;
+  record_count: number;
+  records_by_category: {
+    invoices: number;
+    purchases: number;
+    production_batches: number;
+    inventory_transactions: number;
+    master_records: number;
+  };
+  integrity_status: 'VERIFIED' | 'TAMPER_DETECTED' | 'CHECKING';
+  sha256_hash: string;
+  file_size_kb?: number;
+  storage_location?: string;
+  is_current?: boolean;
+}
+
+export interface ResilienceStatus {
+  data_health: 'HEALTHY' | 'INCIDENT_DETECTED' | 'RECOVERED';
+  is_demo_mode: boolean;
+  snapshot: SnapshotMetadata;
+  snapshots?: SnapshotMetadata[];
+  incident?: {
+    incident_id: string;
+    incident_timestamp: string;
+    affected_records_count: number;
+    recoverable_count: number;
+    reconstructable_count: number;
+    unverified_count: number;
+    unrecoverable_count: number;
+    status: 'PARTIALLY_RECOVERABLE' | 'RECOVERED' | 'CRITICAL';
+    affected_samples: ResilientRecordItem[];
+  };
+  last_recovery_result?: RecoveryResult;
+}
+
+export interface RecoveryResult {
+  recovery_id: string;
+  recovery_timestamp: string;
+  restored_count: number;
+  reconstructed_count: number;
+  unverified_count: number;
+  unrecoverable_count: number;
+  recovery_hash: string;
+  status: 'RECOVERY_COMPLETE' | 'PARTIAL_RECOVERY' | 'FAILED';
+  verification_rate_percent: number;
+  restored_items: ResilientRecordItem[];
+}
+
+// --- HACKATHON CHALLENGE 2: THE BAD READING / INFORMATION TRUST ---
+export type TrustSourceLevel =
+  | 'OFFICIAL_SOURCE'
+  | 'VERIFIED_BUSINESS_RECORD'
+  | 'VERIFIED_INDUSTRY_SOURCE'
+  | 'SECONDARY_SOURCE'
+  | 'USER_SUBMITTED'
+  | 'UNKNOWN';
+
+export type VerificationStatus =
+  | 'VERIFIED'
+  | 'UNVERIFIED'
+  | 'OUTDATED'
+  | 'REJECTED'
+  | 'USER_SUBMITTED';
+
+export interface InformationSource {
+  id: string;
+  name: string;
+  authority: string;
+  source_type: TrustSourceLevel;
+  url?: string;
+  last_verified: string;
+  verification_status: VerificationStatus;
+  description: string;
+  usage_scope: string;
+  verified_guidelines?: string;
+}
+
+export interface ClaimVerificationResult {
+  id: string;
+  claim_text: string;
+  source_name: string;
+  source_type: TrustSourceLevel;
+  verification_status: VerificationStatus;
+  official_source_found: boolean;
+  matched_official_source?: {
+    name: string;
+    authority: string;
+    url: string;
+    last_verified: string;
+    verified_terms: string;
+  };
+  decision: 'ALLOWED_FOR_SCHEME_MATCHING' | 'ALLOWED_FOR_PROCUREMENT' | 'NOT_USED_IN_RECOMMENDATION' | 'EXCLUDED_FROM_PRICING';
+  decision_reason: string;
+  tested_at: string;
+}
+
+export type SensorAnomalySeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM';
+export type SensorQuarantineStatus = 'ACTIVE_QUARANTINE' | 'RESOLVED_RETESTED' | 'OVERRIDDEN' | 'REJECTED';
+
+export interface SensorReadingAnomaly {
+  id: string;
+  sensor_id: string;
+  sensor_name: string;
+  sensor_type: 'MILK_ANALYZER' | 'BMC_CHILLER' | 'WEIGHING_SCALE' | 'ACIDITY_PH';
+  intake_point: string;
+  timestamp: string;
+  detected_value: string;
+  expected_range: string;
+  anomaly_type: 'FAT_SPIKE' | 'WATER_ADULTERATION' | 'TEMPERATURE_EXCURSION' | 'TARE_DRIFT' | 'MICROBIAL_ACIDITY';
+  severity: SensorAnomalySeverity;
+  quarantine_status: SensorQuarantineStatus;
+  farmer_supplier_name?: string;
+  lot_reference?: string;
+  volume_liters?: number;
+  financial_impact_inr?: number;
+  root_cause: string;
+  automated_action_taken: string;
+  resolution_note?: string;
+  resolved_by?: string;
+  resolved_at?: string;
 }
 

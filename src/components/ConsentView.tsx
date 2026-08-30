@@ -38,8 +38,6 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ business }) => {
   const [schemeAnalysis, setSchemeAnalysis] = useState<SchemeAnalysisResult | null>(null);
   const [loadingSchemes, setLoadingSchemes] = useState(true);
   const [selectedScheme, setSelectedScheme] = useState<SchemeRecommendation | null>(null);
-  const [customFocus, setCustomFocus] = useState('');
-  const [analyzingCustom, setAnalyzingCustom] = useState(false);
 
   useEffect(() => {
     loadSchemeRecommendations();
@@ -62,32 +60,6 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ business }) => {
       console.error('Failed to load scheme recommendations:', err);
     } finally {
       setLoadingSchemes(false);
-    }
-  }
-
-  async function handleAnalyzeCustom(e: React.FormEvent) {
-    e.preventDefault();
-    if (!customFocus.trim()) return;
-
-    try {
-      setAnalyzingCustom(true);
-      const res = await apiRequest('/schemes/analyze', {
-        method: 'POST',
-        body: JSON.stringify({ focus: customFocus.trim() }),
-      });
-      if (res.success && res.data) {
-        setSchemeAnalysis(res.data);
-        if (res.data.schemes && res.data.schemes.length > 0) {
-          const top = res.data.schemes[0];
-          setSelectedScheme(top);
-          if (top.suggested_partner) setPartnerName(top.suggested_partner);
-          if (top.suggested_purpose) setPurpose(top.suggested_purpose);
-        }
-      }
-    } catch (err) {
-      console.error('Failed custom analysis:', err);
-    } finally {
-      setAnalyzingCustom(false);
     }
   }
 
@@ -166,10 +138,6 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ business }) => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 mb-1.5">
-            <Sparkles className="h-3 w-3 mr-1 text-emerald-600" />
-            AI & Operational Rules Matching Layer Active
-          </div>
           <h1 className="text-xl font-bold text-slate-900">Partner & Bank Consent Management</h1>
           <p className="text-xs text-slate-500 mt-0.5">
             Authorize lenders and match government MSME credit schemes dynamically tailored to your operational ledger
@@ -228,27 +196,6 @@ export const ConsentView: React.FC<ConsentViewProps> = ({ business }) => {
             </div>
           </div>
         )}
-
-        {/* Custom AI Intent Search */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/30">
-          <form onSubmit={handleAnalyzeCustom} className="flex gap-2 text-xs">
-            <input
-              type="text"
-              value={customFocus}
-              onChange={e => setCustomFocus(e.target.value)}
-              placeholder="e.g. 'I need term loan to purchase a 500L milk chilling bulk tank and paneer press' or 'Export working capital for Ghee'"
-              className="flex-1 px-3 py-2 border border-slate-200 rounded-lg bg-white focus:ring-2 focus:ring-emerald-500 text-xs"
-            />
-            <button
-              type="submit"
-              disabled={analyzingCustom || !customFocus.trim()}
-              className="inline-flex items-center px-3.5 py-2 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white rounded-lg font-semibold text-xs transition-colors shrink-0 cursor-pointer"
-            >
-              {analyzingCustom ? <RefreshCw className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Sparkles className="h-3.5 w-3.5 mr-1 text-emerald-400" />}
-              {analyzingCustom ? 'Analyzing...' : 'Ask AI'}
-            </button>
-          </form>
-        </div>
 
         {/* Scheme Cards Grid */}
         <div className="p-5">
