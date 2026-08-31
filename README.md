@@ -8,7 +8,7 @@ This workspace contains a dairy enterprise operating system with:
 
 ## Project Overview
 
-DairyPulse is a full-stack digital platform designed to help small and rural dairy-processing businesses move from manual record keeping and reactive decision-making to data-driven operations, forecasting, risk monitoring, and explainable business recommendations.
+IndusConnect is a full-stack digital platform designed to help small and rural dairy-processing businesses move from manual record keeping and reactive decision-making to data-driven operations, forecasting, risk monitoring, and explainable business recommendations.
 
 The platform connects day-to-day business activities such as sales, purchases, production, inventory, and historical records with an analytics and intelligence layer that provides demand forecasting, raw-material price intelligence, inventory risk detection, procurement recommendations, order feasibility analysis, what-if analysis, anomaly detection, business-health scoring, credit readiness, and scheme matching.
 
@@ -16,29 +16,29 @@ The platform connects day-to-day business activities such as sales, purchases, p
 
 IndusConnect is built to achieve the following objectives:
 
-Digitize routine dairy business operations.
+- Digitize routine dairy business operations.
 
-Maintain structured records for sales, purchases, production, and inventory.
+- Maintain structured records for sales, purchases, production, and inventory.
 
-Track inventory through transaction-based stock movements.
+- Track inventory through transaction-based stock movements.
 
-Use historical data for business analysis and forecasting.
+- Use historical data for business analysis and forecasting.
 
-Detect inventory and procurement risks before they affect production.
+- Detect inventory and procurement risks before they affect production.
 
-Help owners evaluate whether customer orders are operationally and economically feasible.
+- Help owners evaluate whether customer orders are operationally and economically feasible.
 
-Provide scenario-based "what-if" analysis for changing business conditions.
+- Provide scenario-based "what-if" analysis for changing business conditions.
 
-Detect unusual business observations through statistical anomaly detection.
+- Detect unusual business observations through statistical anomaly detection.
 
-Provide a consolidated business-health score.
+- Provide a consolidated business-health score.
 
-Estimate business credit readiness from operational evidence.
+- Estimate business credit readiness from operational evidence.
 
-Match business profiles with potentially relevant schemes using criteria-based rules.
+- Match business profiles with potentially relevant schemes using criteria-based rules.
 
-Convert analytical outputs into explainable, actionable recommendations.
+- Convert analytical outputs into explainable, actionable recommendations.
 
 ### Included capabilities
 
@@ -55,30 +55,30 @@ Convert analytical outputs into explainable, actionable recommendations.
 
 ### Strengths of the Project
 
-Full-stack implementation instead of an isolated analytics prototype.
+- Full-stack implementation instead of an isolated analytics prototype.
 
-Operational data and analytics are connected.
+- Operational data and analytics are connected.
 
-Transaction-based inventory tracking.
+- Transaction-based inventory tracking.
 
-Historical records support analytical growth over time.
+- Historical records support analytical growth over time.
 
-Decision-support features are explainable.
+- Decision-support features are explainable.
 
-Critical operational risks can be surfaced before failure occurs.
+- Critical operational risks can be surfaced before failure occurs.
 
-Combines operational, analytical, and finance-readiness use cases.
+- Combines operational, analytical, and finance-readiness use cases.
 
-Modular analytics architecture allows additional decision modules to be added later.
+- Modular analytics architecture allows additional decision modules to be added later.
 
-Suitable for the operational realities of small dairy businesses.
+- Suitable for the operational realities of small dairy businesses.
 ---
 
 ## Repository Structure
 
 ```text
 indusconnect/
-
+├── README.md
 ├── index.html
 ├── metadata.json
 ├── package.json
@@ -96,14 +96,13 @@ indusconnect/
 │   └── utils/
 ├── data/
 │   └── dairypulse_db.json
-├── dairyPulse/
-    ├── README.md (for backend and api setup )
+└── dairyPulse/
+    ├── README.md
     ├── requirements.txt
     ├── docker-compose.yml
     ├── alembic/
     ├── app/
     └── docs/
-└──README.md
 ```
 
 ---
